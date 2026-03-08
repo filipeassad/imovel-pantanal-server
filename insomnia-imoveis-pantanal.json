@@ -1,0 +1,138 @@
+{
+    "_type": "export",
+    "__export_format": 4,
+    "__export_date": "2026-03-07T00:00:00.000Z",
+    "__export_source": "insomnia.desktop.app:v2023.5.8",
+    "resources": [
+        {
+            "_type": "workspace",
+            "_id": "wrk_imoveis",
+            "parentId": null,
+            "name": "Imoveis Pantanal API"
+        },
+        {
+            "_type": "environment",
+            "_id": "env_imoveis",
+            "parentId": "wrk_imoveis",
+            "name": "Base Environment",
+            "data": {
+                "base_url": "http://localhost:3333/api",
+                "token": "COLE_O_TOKEN_AQUI"
+            }
+        },
+        {
+            "_type": "request_group",
+            "_id": "fld_usuarios",
+            "parentId": "wrk_imoveis",
+            "name": "1. Usuarios"
+        },
+        {
+            "_type": "request",
+            "_id": "req_usr_create",
+            "parentId": "fld_usuarios",
+            "name": "Cadastrar Usuario",
+            "method": "POST",
+            "url": "{{ _.base_url }}/usuarios",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n\t\"nome\": \"Corretor Joao\",\n\t\"email\": \"joao@imoveis.com\",\n\t\"senha_hash\": \"123456\",\n\t\"whatsapp\": \"67999999999\",\n\t\"papel\": \"CORRETOR\"\n}"
+            },
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ]
+        },
+        {
+            "_type": "request",
+            "_id": "req_usr_login",
+            "parentId": "fld_usuarios",
+            "name": "Fazer Login",
+            "method": "POST",
+            "url": "{{ _.base_url }}/usuarios/login",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n\t\"email\": \"joao@imoveis.com\",\n\t\"senha\": \"123456\"\n}"
+            },
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ]
+        },
+        {
+            "_type": "request",
+            "_id": "req_usr_list",
+            "parentId": "fld_usuarios",
+            "name": "Listar Usuarios",
+            "method": "GET",
+            "url": "{{ _.base_url }}/usuarios"
+        },
+        {
+            "_type": "request_group",
+            "_id": "fld_imoveis",
+            "parentId": "wrk_imoveis",
+            "name": "2. Imoveis"
+        },
+        {
+            "_type": "request",
+            "_id": "req_imo_create",
+            "parentId": "fld_imoveis",
+            "name": "Cadastrar Imovel",
+            "method": "POST",
+            "url": "{{ _.base_url }}/imoveis",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n\t\"titulo\": \"Linda Fazenda Pantaneira\",\n\t\"descricao\": \"2000 hectares, rica em agua\",\n\t\"tipo\": \"FAZENDA\",\n\t\"finalidade\": \"VENDA\",\n\t\"preco\": 15000000.00,\n\t\"area_total\": 2000,\n\t\"corretor_id\": 1\n}"
+            },
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "authentication": {
+                "type": "bearer",
+                "token": "{{ _.token }}"
+            }
+        },
+        {
+            "_type": "request",
+            "_id": "req_imo_list",
+            "parentId": "fld_imoveis",
+            "name": "Listar Imoveis",
+            "method": "GET",
+            "url": "{{ _.base_url }}/imoveis"
+        },
+        {
+            "_type": "request_group",
+            "_id": "fld_enderecos",
+            "parentId": "wrk_imoveis",
+            "name": "3. Enderecos"
+        },
+        {
+            "_type": "request",
+            "_id": "req_end_create",
+            "parentId": "fld_enderecos",
+            "name": "Cadastrar/Atualizar Endereco",
+            "method": "PUT",
+            "url": "{{ _.base_url }}/imoveis/1/endereco",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n\t\"logradouro\": \"BR 262\",\n\t\"numero\": \"S/N\",\n\t\"bairro\": \"Zona Rural\",\n\t\"cidade\": \"Miranda\"\n}"
+            },
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "authentication": {
+                "type": "bearer",
+                "token": "{{ _.token }}"
+            }
+        }
+    ]
+}

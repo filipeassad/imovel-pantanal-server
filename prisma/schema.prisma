@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PapelUsuario {
+  ADMIN
+  CORRETOR
+  CLIENTE
+}
+
+enum TipoImovel {
+  FAZENDA
+  CASA
+  TERRENO
+  APTO
+  RANCHO
+  CHACARA
+  OUTRO
+}
+
+enum FinalidadeImovel {
+  VENDA
+  ALUGUEL
+}
+
+enum StatusImovel {
+  DISPONIVEL
+  VENDIDO
+  INATIVO
+}
+
+model Usuario {
+  id         Int          @id @default(autoincrement())
+  nome       String
+  email      String       @unique
+  senha_hash String?
+  whatsapp   String?
+  papel      PapelUsuario @default(CLIENTE)
+  created_at DateTime     @default(now())
+  updated_at DateTime     @updatedAt
+
+  foto       FotoUsuario?
+  imoveis    Imovel[]     @relation("CorretorImoveis")
+  favoritos  Favorito[]
+
+  @@map("usuarios")
+}
+
+model FotoUsuario {
+  id         Int      @id @default(autoincrement())
+  usuario_id Int      @unique
+  usuario    Usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  url        String
+  created_at DateTime @default(now())
+
+  @@map("fotos_usuarios")
+}
+
+model Imovel {
+  id                       Int              @id @default(autoincrement())
+  titulo                   String
+  descricao                String           @db.Text
+  tipo                     TipoImovel
+  finalidade               FinalidadeImovel
+  preco                    Decimal          @db.Decimal(12, 2)
+  area_total               Decimal?         @db.Decimal(10, 2)
+  area_util                Decimal?         @db.Decimal(10, 2)
+  quartos                  Int              @default(0)
+  suites                   Int              @default(0)
+  banheiros                Int              @default(0)
+  vagas_garagem_coberta    Int              @default(0)
+  vagas_garagem_descoberta Int              @default(0)
+  status                   StatusImovel     @default(DISPONIVEL)
+  
+  // Comodidades
+  aceita_financiamento     Boolean          @default(false)
+  muro                     Boolean          @default(false)
+  churrasqueira            Boolean          @default(false)
+  piscina                  Boolean          @default(false)
+  asfaltado                Boolean          @default(false)
+  portao_eletronico        Boolean          @default(false)
+  
+  visualizacoes            Int              @default(0)
+  
+  corretor_id              Int
+  corretor                 Usuario          @relation("CorretorImoveis", fields: [corretor_id], references: [id])
+  
+  endereco                 Endereco?
+  fotos                    FotoImovel[]
+  favoritos                Favorito[]
+  
+  created_at               DateTime         @default(now())
+
+  @@map("imoveis")
+}
+
+model Endereco {
+  id          Int      @id @default(autoincrement())
+  imovel_id   Int      @unique
+  imovel      Imovel   @relation(fields: [imovel_id], references: [id], onDelete: Cascade)
+  logradouro  String
+  numero      String
+  complemento String?
+  bairro      String
+  cidade      String
+  created_at  DateTime @default(now())
+
+  @@map("enderecos")
+}
+
+model FotoImovel {
+  id         Int      @id @default(autoincrement())
+  imovel_id  Int
+  imovel     Imovel   @relation(fields: [imovel_id], references: [id], onDelete: Cascade)
+  url        String
+  principal  Boolean  @default(false)
+  ordem      Int      @default(0)
+  created_at DateTime @default(now())
+
+  @@map("fotos_imoveis")
+}
+
+model Favorito {
+  id         Int      @id @default(autoincrement())
+  usuario_id Int
+  imovel_id  Int
+  created_at DateTime @default(now())
+
+  usuario    Usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  imovel     Imovel   @relation(fields: [imovel_id], references: [id], onDelete: Cascade)
+
+  @@unique([usuario_id, imovel_id])
+  @@map("favoritos")
+}
