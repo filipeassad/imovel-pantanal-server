@@ -6,7 +6,11 @@ const routes = require("./src/routes");
 const app = express();
 
 // Middlewares globais
-app.use(cors()); // Permite requisições de outras origens (como o React do seu frontend)
+app.use(cors({
+    origin: '*', // Tente com '*' primeiro para testar se é esse o problema. Depois mude para 'http://SEU_IP:8082'
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.json()); // Permite o express ler JSONs no body das requisições
 
 // Configuração do Swagger para gerar a documentação em /docs
